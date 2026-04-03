@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hattrick App</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    .pitch { width: 300px; height: 500px; background: green; position: relative; }
+    .player { position: absolute; color: white; font-size: 10px; }
+  </style>
+</head>
+
+<body>
+  <h1>⚽ Hattrick AI</h1>
+
+  <button onclick="loadTeam()">Load Team</button>
+  <button onclick="simulate()">Simulate Match</button>
+
+  <h2>Match</h2>
+  <div id="match"></div>
+
+  <h2>Field</h2>
+  <div class="pitch" id="pitch"></div>
+
+<script>
+const API = "https://hattrick-backend.onrender.com";
+
+async function loadTeam() {
+  const res = await fetch(API + "/team");
+  const team = await res.json();
+
+  const pitch = document.getElementById("pitch");
+  pitch.innerHTML = "";
+
+  team.forEach((p,i)=>{
+    const el = document.createElement("div");
+    el.className = "player";
+
+    el.style.top = (i*40)+"px";
+    el.style.left = (i%2?150:50)+"px";
+
+    el.innerHTML = p.name;
+    pitch.appendChild(el);
+  });
+}
+
+async function simulate() {
+  const res = await fetch(API + "/match");
+  const data = await res.json();
+
+  document.getElementById("match").innerHTML =
+    data.result + " " + data.goalsFor + "-" + data.goalsAgainst;
+}
+</script>
+
+</body>
+</html>
